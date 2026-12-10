@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#04060f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="المجرة">
+<title>المجرة — خريطة المعارف</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#04060f; --ink:#eaf2ff; --dim:#8fa2c4;
+  --cyan:#7ff3ff; --amber:#ffc38a; --pink:#ff8fc4; --violet:#b79cff; --teal:#7dffd0;
+  --glass:rgba(12,18,34,.62);
+  --line:rgba(140,170,220,.18);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);overflow:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans Arabic","Geeza Pro",system-ui,sans-serif;
+  color:var(--ink);-webkit-font-smoothing:antialiased}
+#sky{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.vignette{position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(120% 80% at 50% 12%,rgba(0,0,0,0) 35%,rgba(0,0,0,.55) 100%)}
+
+/* top bar */
+.top{position:fixed;top:0;right:0;left:0;padding:calc(env(safe-area-inset-top) + 12px) 16px 0;
+  display:flex;align-items:center;gap:10px;pointer-events:none;z-index:5}
+.brand{display:flex;flex-direction:column;gap:2px;pointer-events:auto}
+.brand b{font-size:15px;letter-spacing:.14em;font-weight:600}
+.brand span{font-size:10.5px;color:var(--dim);letter-spacing:.02em}
+.spacer{flex:1}
+.iconbtn{pointer-events:auto;width:38px;height:38px;border-radius:14px;border:1px solid var(--line);
+  background:var(--glass);backdrop-filter:blur(14px);display:grid;place-items:center;color:var(--ink);font-size:15px}
+.iconbtn:active{transform:scale(.96)}
+
+/* search */
+.searchwrap{position:fixed;top:calc(env(safe-area-inset-top) + 58px);right:14px;left:14px;z-index:6;
+  transform:translateY(-8px);opacity:0;pointer-events:none;transition:.28s cubic-bezier(.2,.8,.2,1)}
+.searchwrap.on{transform:none;opacity:1;pointer-events:auto}
+.search{display:flex;align-items:center;gap:10px;background:var(--glass);border:1px solid var(--line);
+  border-radius:16px;padding:11px 14px;backdrop-filter:blur(18px)}
+.search input{flex:1;background:none;border:0;outline:none;color:var(--ink);font-size:15px;font-family:inherit}
+.search input::placeholder{color:#6d7f9f}
+.hint{position:fixed;top:calc(env(safe-area-inset-top) + 112px);right:18px;left:18px;z-index:6;
+  font-size:11.5px;color:var(--dim);text-align:center;opacity:0;transition:.3s}
+.hint.on{opacity:1}
+
+/* bottom */
+.bottom{position:fixed;right:0;left:0;bottom:0;z-index:5;padding:0 14px calc(env(safe-area-inset-bottom) + 18px);
+  display:flex;flex-direction:column;gap:9px;pointer-events:none}
+.bottom>*{pointer-events:auto}
+
+.prayer{display:flex;align-items:center;gap:11px;background:var(--glass);border:1px solid var(--line);
+  border-radius:18px;padding:11px 14px;backdrop-filter:blur(18px)}
+.pdot{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 12px var(--teal);flex:none}
+.pl{display:flex;flex-direction:column;gap:1px;min-width:0}
+.pl small{font-size:9.5px;letter-spacing:.16em;color:var(--dim)}
+.pl b{font-size:13.5px;font-weight:600}
+.pwhen{margin-inline-start:auto;text-align:left;display:flex;flex-direction:column;gap:1px}
+.pwhen b{font-size:18px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.pwhen small{font-size:10px;color:var(--dim);font-variant-numeric:tabular-nums}
+.prow{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;padding:3px 2px 1px;font-size:11.5px;color:#a8b8d4}
+.prow::-webkit-scrollbar{display:none}
+.prow span{white-space:nowrap}
+.prow span i{font-style:normal;color:#c8d6ee;font-variant-numeric:tabular-nums}
+
+.chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px;
+  -webkit-mask-image:linear-gradient(to left,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);
+  mask-image:linear-gradient(to left,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%)}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:rgba(10,16,30,.55);color:#c2d2ea;
+  border-radius:12px;padding:7px 11px;font-size:11.5px;backdrop-filter:blur(12px);font-family:inherit;
+  transition:.2s;display:flex;align-items:center;gap:6px}
+.chip b{font-weight:600;font-variant-numeric:tabular-nums;color:#8ea3c4;font-size:10px}
+.chip.on{background:rgba(127,243,255,.14);border-color:rgba(127,243,255,.55);color:#eafcff}
+.chip.on b{color:#7ff3ff}
+.chip:active{transform:scale(.97)}
+
+.card{position:fixed;right:14px;left:14px;bottom:calc(env(safe-area-inset-bottom) + 220px);z-index:7;
+  display:flex;align-items:center;gap:12px;background:rgba(10,16,32,.86);border:1px solid rgba(140,170,220,.26);
+  border-radius:18px;padding:13px 15px;backdrop-filter:blur(20px);
+  transform:translateY(14px) scale(.98);opacity:0;pointer-events:none;transition:.34s cubic-bezier(.2,.8,.2,1)}
+.card.on{transform:none;opacity:1;pointer-events:auto}
+.cdot{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 14px currentColor;background:currentColor}
+.cbody{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cbody b{font-size:15.5px;font-weight:600;letter-spacing:.01em}
+.cbody span{font-size:11.5px;color:#a9bcd8}
+.cbody span#cline2{font-size:10.5px;color:#7f93b4}
+.cx{margin-inline-start:auto;color:#5f7292;font-size:12px;padding:4px}
+.status{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 204px);right:0;left:0;text-align:center;
+  font-size:11.5px;color:#a9bcd8;z-index:4;opacity:0;transition:.35s;pointer-events:none}
+.status.on{opacity:1}
+.toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);z-index:9;
+  background:rgba(8,12,24,.9);border:1px solid var(--line);border-radius:16px;padding:14px 18px;
+  font-size:12.5px;color:#cfe0f7;opacity:0;pointer-events:none;transition:.3s;max-width:78%;text-align:center;line-height:1.7}
+.toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.credit{position:fixed;top:calc(env(safe-area-inset-top) + 30px);right:16px;z-index:4;font-size:9px;
+  color:rgba(150,170,200,.5);letter-spacing:.1em}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="vignette"></div>
+
+<div class="top">
+  <div class="brand"><b>THE GALAXY</b><span id="sub">٤٠ معرفة · بيانات تجريبية</span></div>
+  <div class="spacer"></div>
+  <button class="iconbtn" id="btnSearch" aria-label="بحث">⌕</button>
+  <button class="iconbtn" id="btnReset" aria-label="إعادة">↺</button>
+</div>
+
+<div class="searchwrap" id="searchwrap">
+  <div class="search">
+    <span style="color:#6d7f9f">⌕</span>
+    <input id="q" placeholder="دوّر باسم، شركة، مدينة… مثال: قطر" autocomplete="off" enterkeyhint="search">
+    <span id="qclear" style="color:#6d7f9f;font-size:13px">✕</span>
+  </div>
+</div>
+<div class="hint" id="hint">اسحب للدوران · اضغط على نجمة</div>
+
+<div class="bottom">
+  <div class="prayer">
+    <div class="pdot"></div>
+    <div class="pl"><small>الصلاة القادمة</small><b id="pname">—</b></div>
+    <div class="pwhen"><b id="ptime">—</b><small id="pcd">—</small></div>
+  </div>
+  <div class="prow" id="prow"></div>
+  <div class="chips" id="chips"></div>
+</div>
+
+<div class="card" id="card">
+  <div class="cdot" id="cdot"></div>
+  <div class="cbody">
+    <b id="cname">—</b>
+    <span id="cline1">—</span>
+    <span id="cline2">—</span>
+  </div>
+  <div class="cx" id="cclose">✕</div>
+</div>
+<div class="status" id="status"></div>
+<div class="toast" id="toast"></div>
+
+
+<script src="app.js"></script>
+</body>
+</html>
